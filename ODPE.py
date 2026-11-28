@@ -90,19 +90,22 @@ def formatear_aumento(valor):
   if pd.isna(valor) or str(valor).strip() == "":
     return ""
   texto = str(valor).strip()
+  estilo = (
+      "color: #16A34A; font-weight: 700; font-size: 11px; margin-left: 8px;"
+  )
   try:
     num = float(texto.replace("%", "").replace("+", "").strip())
     if num == 0:
       return ""
     if "%" in texto:
-      return f" <span style='color: #16A34A; font-weight: 800;'>(+{num:g}%)</span>"
+      return f"<span style='{estilo}'>+{num:g}%</span>"
     if abs(num) <= 1:
       pct = round(num * 100, 1)
-      return f" <span style='color: #16A34A; font-weight: 800;'>(+{pct:g}%)</span>"
-    return f" <span style='color: #16A34A; font-weight: 800;'>(+{num:g})</span>"
+      return f"<span style='{estilo}'>+{pct:g}%</span>"
+    return f"<span style='{estilo}'>+{num:g}</span>"
   except ValueError:
     limpio = texto if texto.startswith("+") else f"+{texto}"
-    return f" <span style='color: #16A34A; font-weight: 800;'>({limpio})</span>"
+    return f"<span style='{estilo}'>{limpio}</span>"
 
 
 # Encabezado principal visual
@@ -155,19 +158,27 @@ with col_izq:
     filas_html += (
         f'<tr style="border-bottom: 1px solid #F1F5F9;">'
         f'<td style="padding: 5px 4px; font-weight: 700; color: #0B2545;'
-        f' width: 27%;">{odpe_nombre}</td>'
-        f'<td style="padding: 5px 4px; width: 44%;">'
+        f' width: 26%;">{odpe_nombre}</td>'
+        f'<td style="padding: 5px 4px; width: 42%;">'
         f'<div style="background-color: #E2E8F0; width: 100%; height: 12px;'
         f' border-radius: 6px; overflow: hidden;">'
         f'<div style="background-color: {color_barra}; width:'
         f' {porcentaje_barra}%; height: 100%; border-radius: 6px;"></div>'
         f"</div></td>"
         f'<td style="padding: 5px 4px; text-align: right; font-weight: 600;'
-        f' color: #334155; width: 29%;">{porcentaje_texto}%'
+        f' color: #334155; width: 32%; white-space: nowrap;">{porcentaje_texto}%'
         f" ({subidos}/{meta}){aumento_html}</td>"
         f"</tr>"
     )
 
   html_tabla = (
       '<div style="background: white; padding: 10px 14px; border-radius: 10px;'
-      f' box-shadow: 0px 2px 5px rgba(0,0,
+      f' box-shadow: 0px 2px 5px rgba(0,0,0,0.05);"><table style="width: 100%;'
+      ' border-collapse: collapse; font-family: sans-serif; font-size:'
+      f' 13px;">{filas_html}</table></div>'
+  )
+  st.markdown(html_tabla, unsafe_allow_html=True)
+
+with col_der:
+  st.markdown(
+      "<h3 style='color: #0B2545; font-size: 16px; margin: 0 0 8px 0
