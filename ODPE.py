@@ -39,6 +39,12 @@ if not os.path.exists(archivo_excel):
 # Cargar el archivo Excel
 df = pd.read_excel(archivo_excel)
 
+# Extraer columna G (índice 6) antes de limpiar/renombrar columnas
+if df.shape[1] > 6:
+  df["AUMENTO_G"] = df.iloc[:, 6]
+else:
+  df["AUMENTO_G"] = None
+
 # Limpiar los nombres de las columnas
 df.columns = (
     df.columns.str.replace("-", "", regex=True)
@@ -79,6 +85,27 @@ df = df.rename(
 if "COMENTARIO" not in df.columns:
   df["COMENTARIO"] = ""
 
+
+def formatear_aumento(valor):
+  if pd.isna(valor) or str(valor).strip() == "":
+    return ""
+  texto = str(valor).strip()
+  try:
+    num = float(texto.replace("%", "").replace("+", "").strip())
+    if num == 0:
+      return ""
+    # Si el Excel guarda porcentajes como decimales (ej. 0.05 = 5% o 0.015 = 1.5%)
+    if "%" in texto:
+      return f" <span style='color: #16A34A; font-weight: 800;'>(+{num:g}%)</span>"
+    if abs(num) <= 1:
+      pct = round(num * 100, 1)
+      return f" <span style='color: #16A34A; font-weight: 800;'>(+{pct:g}%)</span>"
+    return f" <span style='color: #16A34A; font-weight: 800;'>(+{num:g})</span>"
+  except ValueError:
+    limpio = texto if texto.startswith("+") else f"+{texto}"
+    return f" <span style='color: #16A34A; font-weight: 800;'>({limpio})</span>"
+
+
 # Encabezado principal visual
 st.markdown(
     """
@@ -117,6 +144,7 @@ with col_izq:
     subidos = int(row["SUBIDOS"])
     meta = int(row["META"])
     porcentaje_calc = row["AVANCE_CALC"]
+    aumento_html = formatear_aumento(row["AUMENTO_G"])
 
     porcentaje_barra = porcentaje_calc * 100
     if porcentaje_barra > 100:
@@ -128,15 +156,16 @@ with col_izq:
     filas_html += (
         f'<tr style="border-bottom: 1px solid #F1F5F9;">'
         f'<td style="padding: 5px 4px; font-weight: 700; color: #0B2545;'
-        f' width: 30%;">{odpe_nombre}</td>'
-        f'<td style="padding: 5px 4px; width: 50%;">'
+        f' width: 28%;">{odpe_nombre}</td>'
+        f'<td style="padding: 5px 4px; width: 46%;">'
         f'<div style="background-color: #E2E8F0; width: 100%; height: 12px;'
         f' border-radius: 6px; overflow: hidden;">'
         f'<div style="background-color: {color_barra}; width:'
         f' {porcentaje_barra}%; height: 100%; border-radius: 6px;"></div>'
         f"</div></td>"
         f'<td style="padding: 5px 4px; text-align: right; font-weight: 600;'
-        f' color: #334155; width: 20%;">{porcentaje_texto}% ({subidos}/{meta})</td>'
+        f' color: #334155; width: 26%;">{porcentaje_texto}%{aumento_html}'
+        f" ({subidos}/{meta})</td>"
         f"</tr>"
     )
 
