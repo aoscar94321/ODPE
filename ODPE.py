@@ -3,9 +3,7 @@ import pandas as pd
 import streamlit as st
 
 # Configuración de la página (Ancho completo)
-st.set_page_config(
-    page_title="Dashboard de Avances Acervo", layout="wide"
-)
+st.set_page_config(page_title="Dashboard de Avances Acervo", layout="wide")
 
 # Estilos CSS compactos
 st.markdown(
@@ -47,9 +45,7 @@ else:
 
 # Limpiar los nombres de las columnas
 df.columns = (
-    df.columns.str.replace("-", "", regex=True)
-    .str.strip()
-    .str.upper()
+    df.columns.str.replace("-", "", regex=True).str.strip().str.upper()
 )
 
 
@@ -67,9 +63,7 @@ col_meta = encontrar_columna(["META"])
 col_comentario = encontrar_columna(["COMENT"])
 
 if not col_odpe or not col_subidos or not col_meta:
-  st.error(
-      "❌ No se pudieron identificar las columnas necesarias en el Excel."
-  )
+  st.error("❌ No se pudieron identificar las columnas necesarias en el Excel.")
   st.write("Columnas detectadas en tu archivo:", df.columns.tolist())
   st.stop()
 
@@ -105,21 +99,37 @@ def obtener_valor_aumento(valor):
     return 1.0, limpio
 
 
-def construir_indicadores(porcentaje_calc, valor_g):
+def construir_columnas_alineadas(porcentaje_calc, valor_g):
   aumento_num, texto_aumento = obtener_valor_aumento(valor_g)
 
   if porcentaje_calc >= 1:
-    icono = " <span style='margin-left: 6px; font-size: 14px;' title='100% Completado'>👑</span>"
+    icono = (
+        "<span style='font-size: 14px;' title='100% Completado'>👑</span>"
+    )
   elif aumento_num == 0:
-    icono = " <span style='color: #64748B; font-weight: 800; font-size: 14px; margin-left: 6px;' title='Sin aumento (0%)'>—</span>"
+    icono = (
+        "<span style='color: #64748B; font-weight: 800; font-size: 14px;'"
+        " title='Sin aumento (0%)'>—</span>"
+    )
   else:
-    icono = " <span style='color: #16A34A; font-weight: 900; font-size: 18px; line-height: 1; margin-left: 6px; vertical-align: middle;' title='Con aumento'>⬆</span>"
+    icono = (
+        "<span style='color: #16A34A; font-weight: 900; font-size: 18px;"
+        " line-height: 1;' title='Con aumento'>⬆</span>"
+    )
 
-  etiqueta_aumento = ""
-  if texto_aumento:
-    etiqueta_aumento = f" <span style='color: #16A34A; font-weight: 700; font-size: 11px; margin-left: 4px;'>({texto_aumento})</span>"
+  aumento_span = (
+      f"<span style='color: #16A34A; font-weight: 700; font-size: 11px;"
+      f" width: 64px; display: inline-block; text-align: right;'>({texto_aumento})</span>"
+      if texto_aumento
+      else "<span style='width: 64px; display: inline-block;'></span>"
+  )
 
-  return f"{icono}{etiqueta_aumento}"
+  icono_span = (
+      "<span style='width: 26px; display: inline-flex; align-items: center;"
+      f" justify-content: center;'>{icono}</span>"
+  )
+
+  return f"{icono_span}{aumento_span}"
 
 
 # Encabezado principal visual
@@ -160,7 +170,9 @@ with col_izq:
     subidos = int(row["SUBIDOS"])
     meta = int(row["META"])
     porcentaje_calc = row["AVANCE_CALC"]
-    indicadores_html = construir_indicadores(porcentaje_calc, row["AUMENTO_G"])
+    alineados_html = construir_columnas_alineadas(
+        porcentaje_calc, row["AUMENTO_G"]
+    )
 
     porcentaje_barra = porcentaje_calc * 100
     if porcentaje_barra > 100:
@@ -172,16 +184,21 @@ with col_izq:
     filas_html += (
         f'<tr style="border-bottom: 1px solid #F1F5F9;">'
         f'<td style="padding: 5px 4px; font-weight: 700; color: #0B2545;'
-        f' width: 26%;">{odpe_nombre}</td>'
-        f'<td style="padding: 5px 4px; width: 41%;">'
+        f' width: 24%;">{odpe_nombre}</td>'
+        f'<td style="padding: 5px 4px; width: 38%;">'
         f'<div style="background-color: #E2E8F0; width: 100%; height: 12px;'
         f' border-radius: 6px; overflow: hidden;">'
         f'<div style="background-color: {color_barra}; width:'
         f' {porcentaje_barra}%; height: 100%; border-radius: 6px;"></div>'
         f"</div></td>"
-        f'<td style="padding: 5px 4px; text-align: right; font-weight: 600;'
-        f' color: #334155; width: 33%; white-space: nowrap;">{porcentaje_texto}%'
-        f" ({subidos}/{meta}){indicadores_html}</td>"
+        f'<td style="padding: 5px 4px; font-weight: 600; color: #334155;'
+        f' width: 38%; white-space: nowrap;">'
+        f'<div style="display: flex; align-items: center; justify-content:'
+        f' flex-end;">'
+        f'<span style="margin-right: 6px;">{porcentaje_texto}%'
+        f" ({subidos}/{meta})</span>"
+        f"{alineados_html}"
+        f"</div></td>"
         f"</tr>"
     )
 
