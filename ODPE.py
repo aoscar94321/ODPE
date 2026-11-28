@@ -86,34 +86,40 @@ if "COMENTARIO" not in df.columns:
   df["COMENTARIO"] = ""
 
 
-def formatear_aumento(valor):
+def obtener_valor_aumento(valor):
   if pd.isna(valor) or str(valor).strip() == "":
-    return ""
+    return 0.0, ""
   texto = str(valor).strip()
-  estilo = (
-      "color: #16A34A; font-weight: 700; font-size: 11px; margin-left: 8px;"
-  )
   try:
     num = float(texto.replace("%", "").replace("+", "").strip())
     if num == 0:
-      return ""
+      return 0.0, ""
     if "%" in texto:
-      return f"<span style='{estilo}'>+{num:g}%</span>"
+      return num, f"+{num:g}%"
     if abs(num) <= 1:
       pct = round(num * 100, 1)
-      return f"<span style='{estilo}'>+{pct:g}%</span>"
-    return f"<span style='{estilo}'>+{num:g}</span>"
+      return pct, f"+{pct:g}%"
+    return num, f"+{num:g}"
   except ValueError:
     limpio = texto if texto.startswith("+") else f"+{texto}"
-    return f"<span style='{estilo}'>{limpio}</span>"
+    return 1.0, limpio
 
 
-def obtener_icono_estado(porcentaje_calc, subidos):
+def construir_indicadores(porcentaje_calc, valor_g):
+  aumento_num, texto_aumento = obtener_valor_aumento(valor_g)
+
   if porcentaje_calc >= 1:
-    return " <span style='margin-left: 6px; font-size: 13px;' title='100% Completado'>👑</span>"
-  if subidos <= 0 or porcentaje_calc <= 0:
-    return " <span style='color: #64748B; font-weight: 800; margin-left: 6px;' title='Sin avance (0%)'>—</span>"
-  return " <span style='color: #16A34A; font-weight: 800; margin-left: 6px;' title='Con avance'>⬆</span>"
+    icono = " <span style='margin-left: 6px; font-size: 14px;' title='100% Completado'>👑</span>"
+  elif aumento_num == 0:
+    icono = " <span style='color: #64748B; font-weight: 800; font-size: 14px; margin-left: 6px;' title='Sin aumento (0%)'>—</span>"
+  else:
+    icono = " <span style='color: #16A34A; font-weight: 900; font-size: 18px; line-height: 1; margin-left: 6px; vertical-align: middle;' title='Con aumento'>⬆</span>"
+
+  etiqueta_aumento = ""
+  if texto_aumento:
+    etiqueta_aumento = f" <span style='color: #16A34A; font-weight: 700; font-size: 11px; margin-left: 4px;'>({texto_aumento})</span>"
+
+  return f"{icono}{etiqueta_aumento}"
 
 
 # Encabezado principal visual
@@ -154,8 +160,7 @@ with col_izq:
     subidos = int(row["SUBIDOS"])
     meta = int(row["META"])
     porcentaje_calc = row["AVANCE_CALC"]
-    aumento_html = formatear_aumento(row["AUMENTO_G"])
-    icono_estado = obtener_icono_estado(porcentaje_calc, subidos)
+    indicadores_html = construir_indicadores(porcentaje_calc, row["AUMENTO_G"])
 
     porcentaje_barra = porcentaje_calc * 100
     if porcentaje_barra > 100:
@@ -176,7 +181,7 @@ with col_izq:
         f"</div></td>"
         f'<td style="padding: 5px 4px; text-align: right; font-weight: 600;'
         f' color: #334155; width: 33%; white-space: nowrap;">{porcentaje_texto}%'
-        f" ({subidos}/{meta}){icono_estado}{aumento_html}</td>"
+        f" ({subidos}/{meta}){indicadores_html}</td>"
         f"</tr>"
     )
 
@@ -195,7 +200,7 @@ with col_der:
       unsafe_allow_html=True,
   )
 
-  resumen_html = f"""<div style="display: flex; gap: 8px; margin-bottom: 10px;"><div style="flex: 1; background-color: white; padding: 10px; border-radius: 8px; border-left: 4px solid #0066CC; box-shadow: 0px 2px 4px rgba(0,0,0,0.04);"><p style="margin: 0; font-size: 11px; color: #64748B; font-weight: bold;">AVANCE GLOBAL</p><p style="margin: 3px 0 0 0; font-size: 18px; font-weight: 800; color: #0B2545;">{avance_global:.1%}</p></div><div style="flex: 1; background-color: white; padding: 10px; border-radius: 8px; border-left: 4px solid #10B981; box-shadow: 0px 2px 4px rgba(0,0,0,0.04);"><p style="margin: 0; font-size: 11px; color: #64748B; font-weight: 800;">COMPLETAS</p><p style="margin: 3px 0 0 0; font-size: 18px; font-weight: 800; color: #0B2545;">{odpes_completas}</p></div><div style="flex: 1; background-color: white; padding: 10px; border-radius: 8px; border-left: 4px solid #F59E0B; box-shadow: 0px 2px 4px rgba(0,0,0,0.04);"><p style="margin: 0; font-size: 11px; color: #64748B; font-weight: 800;">PENDIENTES</p><p style="margin: 3px 0 0 0; font-size: 18px; font-weight: 800; color: #0B2545;">{odpes_pendientes}</p></div></div>"""
+  resumen_html = f"""<div style="display: flex; gap: 8px; margin-bottom: 10px;"><div style="flex: 1; background-color: white; padding: 10px; border-radius: 8px; border-left: 4px solid #0066CC; box-shadow: 0px 2px 4px rgba(0,0,0,0.04);"><p style="margin: 0; font-size: 11px; color: #64748B; font-weight: bold;">AVANCE GLOBAL</p><p style="margin: 3px 0 0 0; font-size: 18px; font-weight: 800; color: #0B2545;">{avance_global:.1%}</p></div><div style="flex: 1; background-color: white; padding: 10px; border-radius: 8px; border-left: 4px solid #10B981; box-shadow: 0px 2px 4px rgba(0,0,0,0.04);"><p style="margin: 0; font-size: 11px; color: #64748B; font-weight: bold;">COMPLETAS</p><p style="margin: 3px 0 0 0; font-size: 18px; font-weight: 800; color: #0B2545;">{odpes_completas}</p></div><div style="flex: 1; background-color: white; padding: 10px; border-radius: 8px; border-left: 4px solid #F59E0B; box-shadow: 0px 2px 4px rgba(0,0,0,0.04);"><p style="margin: 0; font-size: 11px; color: #64748B; font-weight: bold;">PENDIENTES</p><p style="margin: 3px 0 0 0; font-size: 18px; font-weight: 800; color: #0B2545;">{odpes_pendientes}</p></div></div>"""
   st.markdown(resumen_html, unsafe_allow_html=True)
 
   # Filtrar comentarios reales válidos
