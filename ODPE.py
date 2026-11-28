@@ -94,7 +94,6 @@ def formatear_aumento(valor):
     num = float(texto.replace("%", "").replace("+", "").strip())
     if num == 0:
       return ""
-    # Si el Excel guarda porcentajes como decimales (ej. 0.05 = 5% o 0.015 = 1.5%)
     if "%" in texto:
       return f" <span style='color: #16A34A; font-weight: 800;'>(+{num:g}%)</span>"
     if abs(num) <= 1:
@@ -156,58 +155,19 @@ with col_izq:
     filas_html += (
         f'<tr style="border-bottom: 1px solid #F1F5F9;">'
         f'<td style="padding: 5px 4px; font-weight: 700; color: #0B2545;'
-        f' width: 28%;">{odpe_nombre}</td>'
-        f'<td style="padding: 5px 4px; width: 46%;">'
+        f' width: 27%;">{odpe_nombre}</td>'
+        f'<td style="padding: 5px 4px; width: 44%;">'
         f'<div style="background-color: #E2E8F0; width: 100%; height: 12px;'
         f' border-radius: 6px; overflow: hidden;">'
         f'<div style="background-color: {color_barra}; width:'
         f' {porcentaje_barra}%; height: 100%; border-radius: 6px;"></div>'
         f"</div></td>"
         f'<td style="padding: 5px 4px; text-align: right; font-weight: 600;'
-        f' color: #334155; width: 26%;">{porcentaje_texto}%{aumento_html}'
-        f" ({subidos}/{meta})</td>"
+        f' color: #334155; width: 29%;">{porcentaje_texto}%'
+        f" ({subidos}/{meta}){aumento_html}</td>"
         f"</tr>"
     )
 
   html_tabla = (
       '<div style="background: white; padding: 10px 14px; border-radius: 10px;'
-      f' box-shadow: 0px 2px 5px rgba(0,0,0,0.05);"><table style="width: 100%;'
-      ' border-collapse: collapse; font-family: sans-serif; font-size:'
-      f' 13px;">{filas_html}</table></div>'
-  )
-  st.markdown(html_tabla, unsafe_allow_html=True)
-
-with col_der:
-  st.markdown(
-      "<h3 style='color: #0B2545; font-size: 16px; margin: 0 0 8px 0;'>📌 RESUMEN"
-      " GLOBAL</h3>",
-      unsafe_allow_html=True,
-  )
-
-  resumen_html = f"""<div style="display: flex; gap: 8px; margin-bottom: 10px;"><div style="flex: 1; background-color: white; padding: 10px; border-radius: 8px; border-left: 4px solid #0066CC; box-shadow: 0px 2px 4px rgba(0,0,0,0.04);"><p style="margin: 0; font-size: 11px; color: #64748B; font-weight: bold;">AVANCE GLOBAL</p><p style="margin: 3px 0 0 0; font-size: 18px; font-weight: 800; color: #0B2545;">{avance_global:.1%}</p></div><div style="flex: 1; background-color: white; padding: 10px; border-radius: 8px; border-left: 4px solid #10B981; box-shadow: 0px 2px 4px rgba(0,0,0,0.04);"><p style="margin: 0; font-size: 11px; color: #64748B; font-weight: bold;">COMPLETAS</p><p style="margin: 3px 0 0 0; font-size: 18px; font-weight: 800; color: #0B2545;">{odpes_completas}</p></div><div style="flex: 1; background-color: white; padding: 10px; border-radius: 8px; border-left: 4px solid #F59E0B; box-shadow: 0px 2px 4px rgba(0,0,0,0.04);"><p style="margin: 0; font-size: 11px; color: #64748B; font-weight: bold;">PENDIENTES</p><p style="margin: 3px 0 0 0; font-size: 18px; font-weight: 800; color: #0B2545;">{odpes_pendientes}</p></div></div>"""
-  st.markdown(resumen_html, unsafe_allow_html=True)
-
-  # Filtrar comentarios reales válidos
-  comentarios_df = df[
-      df["COMENTARIO"].notna()
-      & (df["COMENTARIO"] != "")
-      & (df["COMENTARIO"].astype(str).str.lower() != "nan")
-  ]
-
-  # Generar la lista dinámica de todos los comentarios encontrados
-  lista_comentarios_html = ""
-  if comentarios_df.empty:
-    lista_comentarios_html = (
-        '<p style="margin: 0; font-size: 13px; color: #64748B;">Ninguna'
-        " novedad registrada.</p>"
-    )
-  else:
-    for _, row in comentarios_df.iterrows():
-      lista_comentarios_html += (
-          f'<div style="margin-bottom: 6px; border-bottom: 1px solid #F1F5F9;'
-          f' padding-bottom: 4px;"><b style="color: #0B2545;">{row["ODPE"]}:</b>'
-          f' <span style="color: #334155;">"{row["COMENTARIO"]}"</span></div>'
-      )
-
-  nota_html = f"""<div style="background-color: white; padding: 12px; border-radius: 8px; border-left: 4px solid #64748B; box-shadow: 0px 2px 4px rgba(0,0,0,0.04); max-height: 180px; overflow-y: auto;"><p style="margin: 0 0 6px 0; font-size: 11px; color: #64748B; font-weight: bold;">NOTAS Y COMENTARIOS:</p><div style="font-size: 12px; line-height: 1.3;">{lista_comentarios_html}</div></div>"""
-  st.markdown(nota_html, unsafe_allow_html=True)
+      f' box-shadow: 0px 2px 5px rgba(0,0,
